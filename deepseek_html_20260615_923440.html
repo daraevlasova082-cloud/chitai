@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЧитAI — виртуальный помощник по литературе</title>
+    <meta name="description" content="ИИ-агент для развития читательского мышления у младших школьников. Задаёт вопросы, а не даёт ответы.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.5;
+            color: #1a1a2e;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 80px 0;
+        }
+        .hero h1 {
+            font-size: 56px;
+            background: linear-gradient(135deg, #4A90E2, #6C63FF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+        .hero p {
+            font-size: 20px;
+            color: #4a5568;
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #4A90E2, #6C63FF);
+            color: white;
+            padding: 14px 36px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(108, 99, 255, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.4);
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+            padding: 60px 0;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .widget-section {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            margin: 40px 0;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+        .feedback-section {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            margin: 40px 0;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+        .tagline {
+            font-size: 18px;
+            color: #6C63FF;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #1a1a2e;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #dee2e6;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .rating {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .rating label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        .rating input {
+            width: auto;
+        }
+        .form-btn {
+            background: linear-gradient(135deg, #4A90E2, #6C63FF);
+            color: white;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .form-btn:hover {
+            transform: translateY(-2px);
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 40px; }
+            .hero p { font-size: 18px; }
+            .container { padding: 0 16px; }
+            .feedback-section, .widget-section { padding: 24px; }
+        }
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid #dee2e6;
+            margin-top: 40px;
+            color: #6c757d;
+        }
+        h2 {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero block -->
+        <section class="hero">
+            <div>
+                <div class="tagline">✨ Виртуальный майевтик ✨</div>
+                <h1>ЧитAI</h1>
+                <p>Задаёт вопросы — помогает думать. Не даёт готовых ответов.<br>Развивай читательское мышление вместе с ИИ-агентом.</p>
+                <a href="#" class="btn" target="_blank">Начать диалог с ЧитAI →</a>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section>
+            <h2>📖 Как это работает</h2>
+            <div class="features">
+                <div class="feature-card">🎯 <strong>1. Назови произведение</strong><br>Напиши сказку, рассказ или имя героя, который тебя интересует</div>
+                <div class="feature-card">💬 <strong>2. Отвечай на вопросы</strong><br>ЧитAI задаёт только открытые вопросы: «почему?», «что, если?», «как по-другому?»</div>
+                <div class="feature-card">🧠 <strong>3. Найди смысл сам</strong><br>Ты самостоятельно приходишь к пониманию главной мысли — без подсказок и готовых ответов</div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section>
+            <h2>⚡ Возможности ЧитAI</h2>
+            <div class="features">
+                <div class="feature-card">📚 <strong>50+ произведений</strong><br>Из программы «Школа России» для 3–4 классов</div>
+                <div class="feature-card">❓ <strong>Вопросы на понимание</strong><br>Сюжет, мотивы героев, причинно-следственные связи</div>
+                <div class="feature-card">🎭 <strong>Анализ стихов</strong><br>Настроение, изобразительные средства, подготовка к выразительному чтению</div>
+                <div class="feature-card">🎨 <strong>Творческие задания</strong><br>По 7 типам произведений: сказки, рассказы, басни, стихи</div>
+                <div class="feature-card">🤝 <strong>Поддержка при затруднениях</strong><br>Подсказки без готовых ответов — только направление мысли</div>
+            </div>
+        </section>
+
+        <!-- For whom -->
+        <section>
+            <h2>👥 Для кого ЧитAI</h2>
+            <div class="features">
+                <div class="feature-card">🎒 <strong>Ученики 3–4 классов</strong><br>Для развития читательского мышления и глубокого понимания текстов</div>
+                <div class="feature-card">📘 <strong>Студенты педколледжей</strong><br>Как тренажёр по методике литературного чтения</div>
+                <div class="feature-card">🍎 <strong>Учителя начальных классов</strong><br>Для генерации вопросов к текстам и подготовки к урокам</div>
+            </div>
+        </section>
+
+        <!-- Chat widget -->
+        <section class="widget-section">
+            <h2>🗣️ Поговори с ЧитAI</h2>
+            <p style="margin-bottom: 24px;">Нажми на кнопку ниже, чтобы начать диалог с ИИ-агентом</p>
+            <a href="#" class="btn" target="_blank">Открыть чат с ЧитAI →</a>
+        </section>
+
+        <!-- Feedback form -->
+        <section class="feedback-section">
+            <h2>📝 Обратная связь</h2>
+            <p style="text-align: center; margin-bottom: 32px; color: #6c757d;">Поделитесь впечатлением о работе ЧитAI. Нам важно ваше мнение!</p>
+            
+            <form id="feedbackForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Ваше имя</label>
+                        <input type="text" id="name" name="name" placeholder="Иван Иванов" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email (для ответа)</label>
+                        <input type="email" id="email" name="email" placeholder="ivan@example.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">Вы кто?</label>
+                    <select id="role" name="role" required>
+                        <option value="">Выберите вариант</option>
+                        <option value="student_3_4">Ученик 3–4 класса</option>
+                        <option value="parent">Родитель</option>
+                        <option value="teacher">Учитель начальных классов</option>
+                        <option value="college_student">Студент педколледжа</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="experience">Вы уже общались с ЧитAI?</label>
+                    <select id="experience" name="experience" required>
+                        <option value="">Выберите вариант</option>
+                        <option value="yes">Да, общался(лась)</option>
+                        <option value="no">Нет, только узнал(а) о нём</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Оцените ЧитAI по шкале 1–5</label>
+                    <div class="rating">
+                        <label><input type="radio" name="rating" value="1" required> 1 ★</label>
+                        <label><input type="radio" name="rating" value="2"> 2 ★★</label>
+                        <label><input type="radio" name="rating" value="3"> 3 ★★★</label>
+                        <label><input type="radio" name="rating" value="4"> 4 ★★★★</label>
+                        <label><input type="radio" name="rating" value="5"> 5 ★★★★★</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="comment">Ваш отзыв или предложение</label>
+                    <textarea id="comment" name="comment" placeholder="Что вам понравилось? Что можно улучшить?"></textarea>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button type="submit" class="form-btn">Отправить отзыв</button>
+                </div>
+                
+                <div id="successMessage" class="success-message">
+                    Спасибо за ваш отзыв! Мы обязательно учтём ваше мнение.
+                </div>
+            </form>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>© 2026 ЧитAI | Бесплатный ИИ-помощник для развития читательского мышления</p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Простая валидация
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const role = document.getElementById('role').value;
+            const experience = document.getElementById('experience').value;
+            const rating = document.querySelector('input[name="rating"]:checked');
+            
+            if (!name || !email || !role || !experience || !rating) {
+                alert('Пожалуйста, заполните все обязательные поля');
+                return;
+            }
+            
+            // Здесь можно добавить отправку данных на сервер
+            // Для демонстрации просто показываем сообщение об успехе
+            
+            document.getElementById('successMessage').style.display = 'block';
+            this.reset();
+            
+            // Скрыть сообщение через 5 секунд
+            setTimeout(function() {
+                document.getElementById('successMessage').style.display = 'none';
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
